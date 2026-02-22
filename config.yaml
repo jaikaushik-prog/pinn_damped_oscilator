@@ -1,0 +1,68 @@
+# =============================================================================
+# PINN Damped Harmonic Oscillator — Configuration
+# =============================================================================
+
+seed: 42
+
+# --- Domain ---
+domain:
+  z_min: 0.0
+  z_max: 20.0
+  xi_min: 0.1
+  xi_max: 0.4
+
+# --- Initial Conditions ---
+initial_conditions:
+  x0: 0.7
+  v0: 1.2
+
+# --- Model Architecture ---
+model:
+  hidden_layers: 6
+  neurons_per_layer: 64
+  activation: "sin"          # "sin" or "tanh"
+  use_residual: true
+
+# --- Training ---
+training:
+  # Phase 1: Adam
+  adam_epochs: 15000
+  adam_lr: 0.001
+  scheduler: "cosine"        # "cosine" or "step"
+  scheduler_T_max: 15000
+
+  # Phase 2: L-BFGS refinement
+  lbfgs_epochs: 500
+  lbfgs_lr: 0.5
+  lbfgs_max_iter: 20
+
+  # Collocation points
+  n_collocation: 5000
+  n_ic: 200
+  resample_every: 2000       # re-draw Sobol points every N epochs
+
+  # Loss weights (initial)
+  lambda_pde: 1.0
+  lambda_ic: 100.0
+  adaptive_weights: true     # learn weights via log-space params
+
+  # Early stopping
+  early_stopping_patience: 3000
+  early_stopping_min_delta: 0.00000001
+
+  # Logging
+  log_every: 500
+
+# --- Evaluation ---
+evaluation:
+  n_z_points: 500
+  xi_train_values: [0.10, 0.15, 0.20, 0.25, 0.30, 0.35, 0.40]
+  xi_test_values: [0.12, 0.22, 0.33, 0.38]
+
+# --- Plotting ---
+plotting:
+  dpi: 150
+  figsize_curve: [12, 8]
+  figsize_heatmap: [10, 6]
+  style: "seaborn-v0_8-paper"
+  save_dir: "results"
